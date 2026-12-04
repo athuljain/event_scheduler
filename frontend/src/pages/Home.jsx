@@ -41,9 +41,13 @@ const Home = () => {
   }, []);
 
   // Load events when page opens
-  useEffect(() => {
+useEffect(() => {
+  const timer = setTimeout(() => {
     fetchEvents();
-  }, [fetchEvents]);
+  }, 0);
+
+  return () => clearTimeout(timer);
+}, [fetchEvents]);
 
   // Apply date filter
   const handleFilter = (e) => {
