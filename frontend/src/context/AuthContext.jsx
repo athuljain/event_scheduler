@@ -7,13 +7,13 @@ import {
 
 import api from "../services/api";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check logged-in admin
+  // Restore admin session when the application starts
   useEffect(() => {
     const checkAuth = async () => {
       const token = localStorage.getItem("adminToken");
@@ -25,7 +25,6 @@ export const AuthProvider = ({ children }) => {
 
       try {
         const response = await api.get("/auth/me");
-
         setAdmin(response.data.admin);
       } catch (error) {
         localStorage.removeItem("adminToken");
@@ -38,7 +37,7 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  // Admin Login
+  // Admin login
   const login = async (email, password) => {
     const response = await api.post("/auth/login", {
       email,
@@ -48,13 +47,12 @@ export const AuthProvider = ({ children }) => {
     const { token, admin } = response.data;
 
     localStorage.setItem("adminToken", token);
-
     setAdmin(admin);
 
     return admin;
   };
 
-  // Admin Logout
+  // Admin logout
   const logout = () => {
     localStorage.removeItem("adminToken");
     setAdmin(null);
@@ -67,7 +65,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         login,
         logout,
-        isAuthenticated: !!admin,
+        isAuthenticated: Boolean(admin),
       }}
     >
       {children}
@@ -75,7 +73,13 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Custom hook
+// Custom authentication hook
 export const useAuth = () => {
-  return useContext(AuthContext);
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside an AuthProvider");
+  }
+
+  return context;
 };
