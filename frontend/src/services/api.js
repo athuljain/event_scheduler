@@ -8,7 +8,7 @@ const api = axios.create({
   baseURL: API_URL,
 });
 
-// Automatically attach JWT token
+
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("adminToken");
@@ -22,7 +22,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Handle authentication errors
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {

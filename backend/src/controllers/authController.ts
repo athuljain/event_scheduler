@@ -4,7 +4,7 @@ import prisma from "../config/db";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-// ADMIN LOGIN
+
 const loginAdmin = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
@@ -15,7 +15,7 @@ const loginAdmin = async (req: Request, res: Response) => {
       });
     }
 
-    // Find admin using Prisma
+
     const admin = await prisma.admin.findUnique({
       where: { email },
     });
@@ -26,7 +26,7 @@ const loginAdmin = async (req: Request, res: Response) => {
       });
     }
 
-    // Compare password
+    
     const isMatch = await bcrypt.compare(
       password,
       admin.password
@@ -38,14 +38,14 @@ const loginAdmin = async (req: Request, res: Response) => {
       });
     }
 
-    // Check JWT secret
+    
     const jwtSecret = process.env.JWT_SECRET;
 
     if (!jwtSecret) {
       throw new Error("JWT_SECRET is not configured");
     }
 
-    // Generate JWT
+    
     const token = jwt.sign(
       {
         id: admin.id,
@@ -72,7 +72,7 @@ const loginAdmin = async (req: Request, res: Response) => {
   }
 };
 
-// GET LOGGED-IN ADMIN
+
 const getMe = async (req: Request, res: Response) => {
   return res.status(200).json({
     admin: req.admin,

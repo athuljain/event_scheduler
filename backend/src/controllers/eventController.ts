@@ -3,17 +3,16 @@ import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import prisma from "../config/db";
 
-// Convert Prisma Date to YYYY-MM-DD
+
 const formatDate = (date: Date): string => {
   return date.toISOString().slice(0, 10);
 };
 
-// Convert Prisma Time to HH:mm:ss
 const formatTime = (time: Date): string => {
   return time.toISOString().slice(11, 19);
 };
 
-// Format event before sending JSON response
+
 const formatEvent = (event: Prisma.EventGetPayload<object>) => ({
   ...event,
   event_date: formatDate(event.eventDate),
@@ -25,14 +24,14 @@ const formatEvent = (event: Prisma.EventGetPayload<object>) => ({
   mode: event.mode,
 });
 
-// Convert incoming strings to Prisma Date values
+
 const toDate = (date: string): Date =>
   new Date(`${date}T00:00:00.000Z`);
 
 const toTime = (time: string): Date =>
   new Date(`1970-01-01T${time}Z`);
 
-// Check event overlap errors
+
 const isOverlapError = (error: unknown): boolean => {
   const errorMessage =
     error instanceof Error ? error.message : String(error);
@@ -50,7 +49,8 @@ const isOverlapError = (error: unknown): boolean => {
   );
 };
 
-// CREATE EVENT
+
+
 const createEvent = async (req: Request, res: Response) => {
   try {
     const {
@@ -63,8 +63,8 @@ const createEvent = async (req: Request, res: Response) => {
       mode,
     } = req.body;
 
-        console.log("Received Body:", req.body);
-console.log("Received File:", req.file);
+//         console.log("Received Body:", req.body);
+// console.log("Received File:", req.file);
 
 
     if (!title || !event_date || !start_time || !end_time) {
@@ -127,7 +127,7 @@ console.log("Received File:", req.file);
   }
 };
 
-// GET ALL EVENTS + DATE FILTER
+
 const getEvents = async (req: Request, res: Response) => {
   try {
     const { startDate, endDate } = req.query;
@@ -177,7 +177,7 @@ const getEvents = async (req: Request, res: Response) => {
   }
 };
 
-// GET SINGLE EVENT
+
 const getEventById = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
@@ -210,7 +210,7 @@ const getEventById = async (req: Request, res: Response) => {
   }
 };
 
-// UPDATE EVENT
+
 const updateEvent = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
