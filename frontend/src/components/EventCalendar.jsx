@@ -10,10 +10,25 @@ import "@fullcalendar/react/themes/classic/palette.css";
 
 const EventCalendar = ({ events = [], compact = false }) => {
 
-  // Convert backend events into calendar events
+  // Get today's date in YYYY-MM-DD format
+  const getTodayDate = () => {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const todayDate = getTodayDate();
+
+
+  // Convert backend events into FullCalendar events
   const calendarEvents = events
     .filter((event) => event.event_date && event.title)
     .map((event) => {
+
       const eventDate = String(event.event_date).slice(0, 10);
 
       const startTime = event.start_time
@@ -23,6 +38,28 @@ const EventCalendar = ({ events = [], compact = false }) => {
       const endTime = event.end_time
         ? String(event.end_time).slice(0, 5)
         : null;
+
+      const mode = String(event.mode || "")
+        .trim()
+        .toLowerCase();
+
+      const isCompleted = eventDate < todayDate;
+      const isOnline = mode === "online";
+
+      // Event colors based on status and mode
+      let backgroundColor;
+      let textColor;
+
+      if (isCompleted) {
+        backgroundColor = "#9CA3AF";
+        textColor = "#FFFFFF";
+      } else if (isOnline) {
+        backgroundColor = "#5E3B8C";
+        textColor = "#FFFFFF";
+      } else {
+        backgroundColor = "#F6C445";
+        textColor = "#2D2040";
+      }
 
       return {
         id: String(event.id),
@@ -34,40 +71,114 @@ const EventCalendar = ({ events = [], compact = false }) => {
           ? `${eventDate}T${endTime}`
           : undefined,
 
-        backgroundColor:
-          event.mode === "online" ? "#5E3B8C" : "#D9A900",
+        backgroundColor,
+        borderColor: backgroundColor,
+        textColor,
 
-        borderColor:
-          event.mode === "online" ? "#5E3B8C" : "#D9A900",
-
-        textColor:
-          event.mode === "online" ? "#FFFFFF" : "#2D2040",
+        classNames: [
+          isCompleted
+            ? "completed-event"
+            : isOnline
+              ? "online-event"
+              : "offline-event",
+        ],
 
         extendedProps: {
+          mode: event.mode,
           description: event.description,
           venue: event.venue,
-          mode: event.mode,
+          eventDate,
+          isCompleted,
         },
       };
     });
 
-  // Event click
+
+  // Apply colors directly to rendered events
+  const handleEventMount = (info) => {
+
+    const details = info.event.extendedProps;
+
+    const isCompleted = details.isCompleted;
+    const isOnline = String(details.mode || "")
+      .trim()
+      .toLowerCase() === "online";
+
+    let backgroundColor;
+    let textColor;
+
+    if (isCompleted) {
+      backgroundColor = "#9CA3AF";
+      textColor = "#FFFFFF";
+    } else if (isOnline) {
+      backgroundColor = "#5E3B8C";
+      textColor = "#FFFFFF";
+    } else {
+      backgroundColor = "#F6C445";
+      textColor = "#2D2040";
+    }
+
+    info.el.style.setProperty(
+      "background-color",
+      backgroundColor,
+      "important"
+    );
+
+    info.el.style.setProperty(
+      "border-color",
+      backgroundColor,
+      "important"
+    );
+
+    info.el.style.setProperty(
+      "color",
+      textColor,
+      "important"
+    );
+
+    info.el.querySelectorAll("*").forEach((element) => {
+      element.style.setProperty(
+        "color",
+        textColor,
+        "important"
+      );
+    });
+  };
+
+
+  // Event click handler
   const handleEventClick = (info) => {
+
     const event = info.event;
     const details = event.extendedProps;
 
+    const date = event.start
+      ? event.start.toLocaleDateString("en-IN")
+      : "Not specified";
+
+    const time = event.start
+      ? event.start.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        })
+      : "Not specified";
+
+    const status = details.isCompleted
+      ? "Completed"
+      : "Upcoming";
+
     alert(
       `Event: ${event.title}\n\n` +
-      `Date: ${event.start?.toLocaleDateString("en-IN")}\n` +
-      `Time: ${event.start?.toLocaleTimeString("en-IN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      })}\n` +
+      `Date: ${date}\n` +
+      `Time: ${time}\n` +
       `Venue: ${details.venue || "Not specified"}\n` +
-      `Mode: ${details.mode || "Not specified"}\n\n` +
+      `Mode: ${details.mode || "Not specified"}\n` +
+      `Status: ${status}\n\n` +
       `Description: ${details.description || "No description"}`
     );
   };
+
 
   return (
     <div
@@ -76,6 +187,7 @@ const EventCalendar = ({ events = [], compact = false }) => {
       }`}
     >
 
+      {/* Calendar heading */}
       {!compact && (
         <div className="mb-5">
           <h2 className="text-2xl font-bold text-[#2D2040]">
@@ -83,11 +195,13 @@ const EventCalendar = ({ events = [], compact = false }) => {
           </h2>
 
           <p className="mt-1 text-sm text-gray-500">
-            View all scheduled events.
+            View all scheduled events, including completed events.
           </p>
         </div>
       )}
 
+
+      {/* FullCalendar */}
       <FullCalendar
         plugins={[
           classicThemePlugin,
@@ -105,6 +219,8 @@ const EventCalendar = ({ events = [], compact = false }) => {
         events={calendarEvents}
 
         eventClick={handleEventClick}
+
+        eventDidMount={handleEventMount}
 
         height={compact ? 400 : "auto"}
 
@@ -131,26 +247,40 @@ const EventCalendar = ({ events = [], compact = false }) => {
         }}
 
         noEventsContent="No events scheduled"
-
       />
 
-      {/* Legend */}
-      <div className="mt-4 flex flex-wrap gap-5 border-t border-gray-100 pt-4">
 
+      {/* Calendar Legend */}
+      <div className="mt-4 flex flex-wrap items-center gap-5 border-t border-gray-100 pt-4">
+
+        {/* Online */}
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-[#5E3B8C]" />
           <span className="text-xs text-gray-600">
-            Online
+            Upcoming Online
           </span>
         </div>
 
+
+        {/* Offline */}
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-[#D9A900]" />
+          <span className="h-3 w-3 rounded-full bg-[#F6C445]" />
           <span className="text-xs text-gray-600">
-            Offline
+            Upcoming Offline
           </span>
         </div>
 
+
+        {/* Completed */}
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-3 rounded-full bg-[#9CA3AF]" />
+          <span className="text-xs text-gray-600">
+            Completed
+          </span>
+        </div>
+
+
+        {/* Event count */}
         <span className="ml-auto text-xs text-gray-500">
           {calendarEvents.length} events
         </span>

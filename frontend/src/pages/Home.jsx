@@ -14,6 +14,29 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+
+
+  const getTodayDate = () => {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+
+  // Filter out completed events
+  const upcomingEvents = events.filter((event) => {
+    if (!event.event_date) return false;
+
+    const eventDate = String(event.event_date).slice(0, 10);
+
+    return eventDate >= getTodayDate();
+  });
+
+
   // Fetch events from backend
   const fetchEvents = useCallback(async (filters = {}) => {
     try {
@@ -29,25 +52,29 @@ const Home = () => {
       setEvents(
         Array.isArray(fetchedEvents) ? fetchedEvents : []
       );
+
     } catch (err) {
       console.error("Fetch events error:", err);
 
       setError(
         err.response?.data?.message || "Unable to load events"
       );
+
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Load events when page opens
-useEffect(() => {
-  const timer = setTimeout(() => {
-    fetchEvents();
-  }, 0);
 
-  return () => clearTimeout(timer);
-}, [fetchEvents]);
+  // Load events when page opens
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchEvents();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [fetchEvents]);
+
 
   // Apply date filter
   const handleFilter = (e) => {
@@ -64,12 +91,14 @@ useEffect(() => {
     });
   };
 
+
   // Clear date filter
   const clearFilters = () => {
     setStartDate("");
     setEndDate("");
     fetchEvents();
   };
+
 
   return (
     <main className="min-h-screen bg-white">
@@ -119,6 +148,7 @@ useEffect(() => {
         </div>
       </section>
 
+
       {/* Upcoming Events Section */}
       <section
         id="upcoming-events"
@@ -145,10 +175,11 @@ useEffect(() => {
 
             <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F6C445]/20 px-5 py-2.5 text-sm font-bold text-[#5E3B8C]">
               <span className="h-2 w-2 rounded-full bg-[#5E3B8C]" />
-              {events.length} Events
+              {upcomingEvents.length} Events
             </div>
 
           </div>
+
 
           {/* Date Filter */}
           <form
@@ -186,6 +217,7 @@ useEffect(() => {
                 />
               </div>
 
+
               {/* End Date */}
               <div>
                 <label
@@ -205,6 +237,7 @@ useEffect(() => {
                 />
               </div>
 
+
               {/* Apply Filter */}
               <button
                 type="submit"
@@ -212,6 +245,7 @@ useEffect(() => {
               >
                 Apply Filter
               </button>
+
 
               {/* Clear Filter */}
               <button
@@ -225,6 +259,7 @@ useEffect(() => {
             </div>
           </form>
 
+
           {/* Event Cards Section */}
           <div className="mb-12">
 
@@ -233,15 +268,17 @@ useEffect(() => {
                 All Events
               </h3>
 
-              {!loading && (
+              {!loading && !error && (
                 <span className="text-sm text-gray-500">
-                  {events.length} found
+                  {upcomingEvents.length} found
                 </span>
               )}
             </div>
 
+
             {/* Loading */}
             {loading ? (
+
               <div className="rounded-xl bg-[#5E3B8C]/5 p-10 text-center">
                 <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[#5E3B8C]/20 border-t-[#5E3B8C]" />
 
@@ -249,7 +286,9 @@ useEffect(() => {
                   Loading events...
                 </p>
               </div>
+
             ) : error ? (
+
               /* Error */
               <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center">
                 <p className="text-sm text-red-600">
@@ -269,17 +308,20 @@ useEffect(() => {
                   Try Again
                 </button>
               </div>
-            ) : events.length === 0 ? (
-              /* No Events */
+
+            ) : upcomingEvents.length === 0 ? (
+
+              /* No Upcoming Events */
               <div className="rounded-xl border border-dashed border-[#5E3B8C]/20 bg-[#5E3B8C]/5 px-6 py-14 text-center">
+
                 <div className="text-4xl">📅</div>
 
                 <h3 className="mt-4 text-xl font-bold text-[#2D2040]">
-                  No Events Found
+                  No Upcoming Events
                 </h3>
 
                 <p className="mt-2 text-sm text-gray-500">
-                  Try another date range to find events.
+                  There are currently no upcoming events for this date range.
                 </p>
 
                 <button
@@ -287,22 +329,28 @@ useEffect(() => {
                   onClick={clearFilters}
                   className="mt-5 rounded-xl bg-[#5E3B8C] px-5 py-3 text-sm font-bold text-white hover:bg-[#4B2D73]"
                 >
-                  View All Events
+                  View Upcoming Events
                 </button>
+
               </div>
+
             ) : (
-              /* Map Event Cards */
+
+              /* Map Upcoming Event Cards */
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {events.map((event) => (
+
+                {upcomingEvents.map((event) => (
                   <EventCard
                     key={event.id}
                     event={event}
                   />
                 ))}
+
               </div>
             )}
 
           </div>
+
 
           {/* Compact Calendar Section */}
           <div className="border-t border-gray-100 pt-8">
@@ -313,14 +361,14 @@ useEffect(() => {
               </h3>
 
               <p className="mt-1 text-sm text-gray-500">
-                Quick view of your scheduled events.
+                Quick view of your upcoming events.
               </p>
             </div>
 
-            <EventCalendar
-              events={events}
-              compact={true}
-            />
+          <EventCalendar
+  events={events}
+  compact={true}
+/>
 
           </div>
 
