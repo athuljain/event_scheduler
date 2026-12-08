@@ -3,7 +3,89 @@ import type { Request, Response } from "express";
 import prisma from "../config/db";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { Prisma } from "@prisma/client";
 
+
+const registerAdmin = async (req: Request, res: Response) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "Name, email and password are required",
+      });
+    }
+
+    if (typeof name !== "string" ||
+        typeof email !== "string" ||
+        typeof password !== "string") {
+      return res.status(400).json({
+        message: "Invalid input",
+      });
+    }
+
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedName || !normalizedEmail) {
+      return res.status(400).json({
+        message: "Name and email cannot be empty",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: "Password must contain at least 8 characters",
+      });
+    }
+
+    const existingAdmin = await prisma.admin.findUnique({
+      where: { email: normalizedEmail },
+    });
+
+    if (existingAdmin) {
+      return res.status(409).json({
+        message: "Email is already registered",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const admin = await prisma.admin.create({
+      data: {
+        name: normalizedName,
+        email: normalizedEmail,
+        password: hashedPassword,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+      },
+    });
+
+    return res.status(201).json({
+      message: "Admin registered successfully",
+      admin,
+    });
+  } catch (error: unknown) {
+    console.error("Register Admin Error:", error);
+
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return res.status(409).json({
+        message: "Email is already registered",
+      });
+    }
+
+    return res.status(500).json({
+      message: "Failed to register admin",
+    });
+  }
+};
 
 const loginAdmin = async (req: Request, res: Response) => {
   try {
@@ -79,4 +161,4 @@ const getMe = async (req: Request, res: Response) => {
   });
 };
 
-export { loginAdmin, getMe };
+export { registerAdmin,loginAdmin, getMe };

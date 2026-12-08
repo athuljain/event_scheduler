@@ -1,13 +1,13 @@
 
 import express from "express";
 
-import { loginAdmin, getMe } from "../controllers/authController";
+import { loginAdmin, getMe, registerAdmin } from "../controllers/authController";
 import { protect } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
 router.post("/login", loginAdmin);
-
+router.post("/register", registerAdmin);
 router.get("/me", protect, getMe);
 
 export default router;

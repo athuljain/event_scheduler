@@ -5,11 +5,15 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
+
 import { AuthProvider } from "./context/AuthContext";
+
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
+
 import Home from "./pages/Home";
 import AdminLogin from "./pages/AdminLogin";
+import AdminRegister from "./pages/AdminRegister";
 import AdminDashboard from "./pages/AdminDashboard";
 import CreateEvent from "./pages/CreateEvent";
 import EditEvent from "./pages/EditEvent";
@@ -21,15 +25,12 @@ function App() {
         <Navbar />
 
         <Routes>
-          
+          {/* Public Routes */}
           <Route path="/" element={<Home />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/register" element={<AdminRegister />} />
 
-          <Route
-            path="/admin/login"
-            element={<AdminLogin />}
-          />
-
-          
+          {/* Protected Admin Routes */}
           <Route element={<ProtectedRoute />}>
             <Route
               path="/admin/dashboard"
@@ -47,11 +48,8 @@ function App() {
             />
           </Route>
 
-        
-          <Route
-            path="*"
-            element={<Navigate to="/" replace />}
-          />
+          {/* Unknown Route */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

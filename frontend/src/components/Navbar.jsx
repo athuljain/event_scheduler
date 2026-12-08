@@ -1,163 +1,153 @@
-import { Link, useNavigate } from "react-router-dom";
+
 import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
   const { admin, isAuthenticated, logout } = useAuth();
-  const navigate = useNavigate();
-
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
     setMenuOpen(false);
-    navigate("/");
   };
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => {
+    setMenuOpen(false);
+  };
+
+  const navLinkClass = ({ isActive }) =>
+    `transition ${
+      isActive
+        ? "font-semibold text-[#5E3B8C]"
+        : "text-gray-700 hover:text-[#5E3B8C]"
+    }`;
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-[#5E3B8C]/10 bg-white shadow-sm">
+    <nav className="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
 
         {/* Logo */}
         <Link
           to="/"
           onClick={closeMenu}
-          className="text-2xl font-extrabold tracking-tight text-[#5E3B8C] sm:text-3xl"
+          className="text-2xl font-bold text-[#5E3B8C]"
         >
           Event<span className="text-[#F6C445]">Scheduler</span>
         </Link>
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-7 md:flex">
-
-          <Link
-            to="/"
-            className="text-sm font-semibold text-gray-700 transition hover:text-[#5E3B8C]"
-          >
-            Events
-          </Link>
+          <NavLink to="/" className={navLinkClass}>
+            Home
+          </NavLink>
 
           {isAuthenticated ? (
             <>
-              <Link
+              <NavLink
                 to="/admin/dashboard"
-                className="text-sm font-semibold text-gray-700 transition hover:text-[#5E3B8C]"
+                className={navLinkClass}
               >
                 Dashboard
-              </Link>
+              </NavLink>
 
-              <span className="max-w-48 truncate rounded-full bg-[#5E3B8C]/10 px-4 py-2 text-sm font-medium text-[#5E3B8C]">
-                {admin?.email}
+              <span className="text-sm font-medium text-gray-600">
+                Hi, {admin?.name || admin?.email || "Admin"}
               </span>
 
               <button
+                type="button"
                 onClick={handleLogout}
-                className="rounded-xl bg-[#5E3B8C] px-5 py-2.5 text-sm font-bold text-white transition duration-300 hover:bg-[#4B2D73] hover:shadow-md focus:outline-none focus:ring-4 focus:ring-[#5E3B8C]/20"
+                className="rounded-lg bg-[#5E3B8C] px-5 py-2 font-medium text-white transition hover:bg-[#4b2e70]"
               >
                 Logout
               </button>
             </>
           ) : (
-            <Link
-              to="/admin/login"
-              className="rounded-xl bg-[#F6C445] px-5 py-2.5 text-sm font-bold text-[#5E3B8C] transition duration-300 hover:bg-[#ffda70] hover:shadow-md focus:outline-none focus:ring-4 focus:ring-[#F6C445]/30"
-            >
-              Admin Login
-            </Link>
+            <>
+              <NavLink
+                to="/admin/register"
+                className={navLinkClass}
+              >
+                Register
+              </NavLink>
+
+              <NavLink
+                to="/admin/login"
+                className="rounded-lg bg-[#5E3B8C] px-5 py-2 font-medium text-white transition hover:bg-[#4b2e70]"
+              >
+                Admin Login
+              </NavLink>
+            </>
           )}
         </div>
 
         {/* Mobile Menu Button */}
         <button
           type="button"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen((prev) => !prev)}
+          className="text-2xl text-[#2D2040] md:hidden"
+          aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#5E3B8C]/20 text-[#5E3B8C] transition hover:bg-[#5E3B8C]/5 md:hidden"
         >
-          {menuOpen ? (
-            <svg
-              className="h-6 w-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          ) : (
-            <svg
-              className="h-6 w-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
-          )}
+          {menuOpen ? "✕" : "☰"}
         </button>
       </div>
 
       {/* Mobile Navigation */}
       {menuOpen && (
-        <div className="border-t border-[#5E3B8C]/10 bg-white px-4 py-5 shadow-lg md:hidden">
-          <div className="flex flex-col gap-4">
+        <div className="border-t border-gray-200 bg-white px-4 py-5 md:hidden">
+          <div className="flex flex-col gap-5">
 
-            <Link
+            <NavLink
               to="/"
               onClick={closeMenu}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-gray-700 transition hover:bg-[#5E3B8C]/5 hover:text-[#5E3B8C]"
+              className={navLinkClass}
             >
-              Events
-            </Link>
+              Home
+            </NavLink>
 
             {isAuthenticated ? (
               <>
-                <Link
+                <NavLink
                   to="/admin/dashboard"
                   onClick={closeMenu}
-                  className="rounded-lg px-3 py-2 text-sm font-semibold text-gray-700 transition hover:bg-[#5E3B8C]/5 hover:text-[#5E3B8C]"
+                  className={navLinkClass}
                 >
                   Dashboard
-                </Link>
+                </NavLink>
 
-                <div className="rounded-lg bg-[#5E3B8C]/5 px-3 py-3">
-                  <p className="text-xs font-medium text-gray-500">
-                    Logged in as
-                  </p>
-                  <p className="mt-1 break-all text-sm font-semibold text-[#5E3B8C]">
-                    {admin?.email}
-                  </p>
-                </div>
+                <span className="text-sm text-gray-600">
+                  Logged in as: {admin?.name || admin?.email || "Admin"}
+                </span>
 
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="w-full rounded-xl bg-[#5E3B8C] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#4B2D73]"
+                  className="w-full rounded-lg bg-[#5E3B8C] px-5 py-3 text-left font-medium text-white transition hover:bg-[#4b2e70]"
                 >
                   Logout
                 </button>
               </>
             ) : (
-              <Link
-                to="/admin/login"
-                onClick={closeMenu}
-                className="rounded-xl bg-[#F6C445] px-5 py-3 text-center text-sm font-bold text-[#5E3B8C] transition hover:bg-[#ffda70]"
-              >
-                Admin Login
-              </Link>
-            )}
+              <>
+                <NavLink
+                  to="/admin/register"
+                  onClick={closeMenu}
+                  className={navLinkClass}
+                >
+                  Register
+                </NavLink>
 
+                <NavLink
+                  to="/admin/login"
+                  onClick={closeMenu}
+                  className="rounded-lg bg-[#5E3B8C] px-5 py-3 font-medium text-white"
+                >
+                  Admin Login
+                </NavLink>
+              </>
+            )}
           </div>
         </div>
       )}

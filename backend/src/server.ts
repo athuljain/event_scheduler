@@ -9,7 +9,7 @@ import prisma from "./config/db";
 
 import authRoutes from "./routes/authRoutes";
 import eventRoutes from "./routes/eventRoutes";
-
+import categoryRoutes from "./routes/categoryRoutes";
 
 
 const app = express();
@@ -30,6 +30,7 @@ app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/categories", categoryRoutes);
 
 // Test route
 app.get("/", (req, res) => {

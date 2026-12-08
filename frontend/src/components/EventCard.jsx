@@ -1,3 +1,4 @@
+
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
@@ -11,6 +12,8 @@ const EventCard = ({ event }) => {
     : null;
 
   const formatDate = (date) => {
+    if (!date) return "Date not available";
+
     return new Date(date + "T00:00:00").toLocaleDateString(
       "en-IN",
       {
@@ -22,9 +25,11 @@ const EventCard = ({ event }) => {
   };
 
   const formatTime = (time) => {
-    const [hours, minutes] = time.split(":");
+    if (!time) return "";
 
+    const [hours, minutes] = time.split(":");
     const date = new Date();
+
     date.setHours(Number(hours), Number(minutes));
 
     return date.toLocaleTimeString("en-IN", {
@@ -32,6 +37,10 @@ const EventCard = ({ event }) => {
       minute: "2-digit",
     });
   };
+
+  // Category relation returned by the backend
+  const categoryName =
+    event.category?.name || event.categoryName || "Uncategorized";
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#5E3B8C]/10 bg-white shadow-[0_5px_25px_rgba(94,59,140,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_15px_35px_rgba(94,59,140,0.15)]">
@@ -66,6 +75,13 @@ const EventCard = ({ event }) => {
       {/* Event Content */}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
 
+        {/* Category */}
+        <div className="mb-3">
+          <span className="inline-flex rounded-full bg-[#F6C445]/20 px-3 py-1 text-xs font-bold text-[#5E3B8C]">
+            {categoryName}
+          </span>
+        </div>
+
         {/* Event Title */}
         <h3 className="line-clamp-2 text-xl font-extrabold leading-snug text-[#2D2040] transition group-hover:text-[#5E3B8C]">
           {event.title}
@@ -76,11 +92,28 @@ const EventCard = ({ event }) => {
           {event.description || "No description available"}
         </p>
 
-        {/* Divider */}
         <div className="my-5 border-t border-gray-100" />
 
-        {/* Event Details */}
         <div className="mt-auto space-y-4">
+
+          {/* Organizer */}
+          {event.organizer && (
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F6C445]/20 text-lg">
+                👤
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                  Organizer
+                </p>
+
+                <p className="mt-1 break-words text-sm font-bold text-[#5E3B8C]">
+                  {event.organizer}
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Date */}
           <div className="flex items-start gap-3">
@@ -92,6 +125,7 @@ const EventCard = ({ event }) => {
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
                 Date
               </p>
+
               <p className="mt-1 text-sm font-bold text-[#5E3B8C]">
                 {formatDate(event.event_date)}
               </p>
@@ -108,9 +142,9 @@ const EventCard = ({ event }) => {
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
                 Time
               </p>
+
               <p className="mt-1 text-sm font-bold text-[#5E3B8C]">
-                {formatTime(event.start_time)} -{" "}
-                {formatTime(event.end_time)}
+                {formatTime(event.start_time)} - {formatTime(event.end_time)}
               </p>
             </div>
           </div>
@@ -126,6 +160,7 @@ const EventCard = ({ event }) => {
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
                   Venue
                 </p>
+
                 <p className="mt-1 break-words text-sm font-bold text-[#5E3B8C]">
                   {event.venue}
                 </p>
@@ -135,9 +170,7 @@ const EventCard = ({ event }) => {
 
         </div>
 
-        {/* Bottom Accent */}
         <div className="mt-6 h-1 w-12 rounded-full bg-[#F6C445] transition-all duration-300 group-hover:w-20" />
-
       </div>
     </article>
   );

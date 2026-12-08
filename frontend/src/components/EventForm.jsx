@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import api from "../services/api";
 
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:5000/api";
@@ -20,7 +22,39 @@ const EventForm = ({
     description: initialData?.description || "",
     venue: initialData?.venue || "",
     mode: initialData?.mode || "offline",
+    organizer: initialData?.organizer || "",
+    category_id: String(
+      initialData?.categoryId ?? initialData?.category_id ?? ""
+    ),
   });
+
+  // Category state
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoryError, setCategoryError] = useState("");
+
+  // Fetch categories belonging to the logged-in admin
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setCategoriesLoading(true);
+        setCategoryError("");
+
+        const response = await api.get("/categories");
+
+        setCategories(response.data.categories || []);
+      } catch (error) {
+        setCategoryError(
+          error.response?.data?.message ||
+            "Unable to load categories."
+        );
+      } finally {
+        setCategoriesLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   // Image state
   const [image, setImage] = useState(null);
@@ -138,7 +172,6 @@ const EventForm = ({
 
       {/* Form Body */}
       <div className="space-y-6 p-5 sm:p-8">
-
         {/* Validation Error */}
         {validationError && (
           <div
@@ -167,6 +200,59 @@ const EventForm = ({
           />
         </div>
 
+        {/* Organizer */}
+        <div>
+          <label htmlFor="organizer" className={labelClasses}>
+            Organizer
+          </label>
+
+          <input
+            id="organizer"
+            type="text"
+            name="organizer"
+            value={formData.organizer}
+            onChange={handleChange}
+            placeholder="Enter organizer name"
+            className={inputClasses}
+          />
+        </div>
+
+        {/* Category */}
+        <div>
+          <label htmlFor="category_id" className={labelClasses}>
+            Event Category
+          </label>
+
+          <select
+            id="category_id"
+            name="category_id"
+            value={formData.category_id}
+            onChange={handleChange}
+            className={inputClasses}
+            disabled={categoriesLoading}
+          >
+            <option value="">
+              {categoriesLoading
+                ? "Loading categories..."
+                : "Select a category (optional)"}
+            </option>
+
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+
+          {categoryError && (
+            <p className="mt-2 text-sm text-red-600">
+              {categoryError}
+            </p>
+          )}
+
+         
+        </div>
+
         {/* Date */}
         <div>
           <label htmlFor="event_date" className={labelClasses}>
@@ -186,7 +272,6 @@ const EventForm = ({
 
         {/* Time Fields */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
           <div>
             <label htmlFor="start_time" className={labelClasses}>
               Start Time <span className="text-red-500">*</span>
@@ -218,7 +303,6 @@ const EventForm = ({
               required
             />
           </div>
-
         </div>
 
         {/* Description */}
@@ -240,7 +324,6 @@ const EventForm = ({
 
         {/* Venue and Mode */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
           <div>
             <label htmlFor="venue" className={labelClasses}>
               Event Venue
@@ -273,7 +356,6 @@ const EventForm = ({
               <option value="online">Online</option>
             </select>
           </div>
-
         </div>
 
         {/* Image Upload */}
@@ -283,7 +365,6 @@ const EventForm = ({
           </label>
 
           <div className="rounded-xl border-2 border-dashed border-[#5E3B8C]/20 bg-[#5E3B8C]/5 p-5 transition hover:border-[#5E3B8C]/50">
-
             <input
               id="image"
               type="file"
@@ -296,7 +377,6 @@ const EventForm = ({
             <p className="mt-3 text-xs text-gray-500">
               Supported formats: JPG, PNG, WEBP. Maximum size: 5 MB.
             </p>
-
           </div>
         </div>
 
@@ -335,7 +415,6 @@ const EventForm = ({
             )}
           </button>
         </div>
-
       </div>
     </form>
   );
