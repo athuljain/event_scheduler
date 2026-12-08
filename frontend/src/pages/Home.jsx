@@ -7,37 +7,29 @@ import EventCalendar from "../components/EventCalendar";
 
 const Home = () => {
   const [events, setEvents] = useState([]);
-
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
 
-
   const getTodayDate = () => {
     const today = new Date();
-
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
     const day = String(today.getDate()).padStart(2, "0");
-
     return `${year}-${month}-${day}`;
   };
 
 
-  // Filter out completed events
+  
   const upcomingEvents = events.filter((event) => {
     if (!event.event_date) return false;
 
     const eventDate = String(event.event_date).slice(0, 10);
-
     return eventDate >= getTodayDate();
   });
 
-
-  // Fetch events from backend
   const fetchEvents = useCallback(async (filters = {}) => {
     try {
       setLoading(true);
@@ -46,45 +38,35 @@ const Home = () => {
       const response = await api.get("/events", {
         params: filters,
       });
-
       const fetchedEvents = response.data.events;
-
       setEvents(
         Array.isArray(fetchedEvents) ? fetchedEvents : []
       );
-
     } catch (err) {
       console.error("Fetch events error:", err);
-
       setError(
         err.response?.data?.message || "Unable to load events"
       );
-
     } finally {
       setLoading(false);
     }
   }, []);
 
 
-  // Load events when page opens
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchEvents();
     }, 0);
-
     return () => clearTimeout(timer);
   }, [fetchEvents]);
 
 
-  // Apply date filter
   const handleFilter = (e) => {
     e.preventDefault();
-
     if (startDate && endDate && startDate > endDate) {
       setError("Start date cannot be after end date");
       return;
     }
-
     fetchEvents({
       ...(startDate && { startDate }),
       ...(endDate && { endDate }),
@@ -92,7 +74,7 @@ const Home = () => {
   };
 
 
-  // Clear date filter
+
   const clearFilters = () => {
     setStartDate("");
     setEndDate("");

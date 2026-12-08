@@ -7,8 +7,6 @@ const API_URL =
 const api = axios.create({
   baseURL: API_URL,
 });
-
-
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("adminToken");
@@ -16,12 +14,10 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-
     return config;
   },
   (error) => Promise.reject(error)
 );
-
 
 api.interceptors.response.use(
   (response) => response,
@@ -29,7 +25,6 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem("adminToken");
     }
-
     return Promise.reject(error);
   }
 );
