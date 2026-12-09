@@ -8,7 +8,6 @@ const ProtectedRoute = () => {
   if (loading) {
     return <p className="py-10 text-center">Checking authentication...</p>;
   }
-
   return admin ? <Outlet /> : <Navigate to="/admin/login" replace />;
 };
 

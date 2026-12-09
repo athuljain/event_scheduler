@@ -15,7 +15,7 @@ const AdminDashboard = () => {
 
   const [showCategoryCard, setShowCategoryCard] = useState(false);
 
-  // Fetch only logged-in admin's events
+ 
   useEffect(() => {
     const fetchEvents = async () => {
       try {
@@ -26,7 +26,7 @@ const AdminDashboard = () => {
 
         const allEvents = response.data.events || [];
 
-        // Filter events using logged-in admin ID
+        
         const myEvents = allEvents.filter(
           (event) =>
             Number(event.adminId ?? event.admin_id) === Number(admin?.id)
@@ -51,7 +51,7 @@ const AdminDashboard = () => {
     }
   }, [admin?.id]);
 
-  // Delete event
+
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this event?"
@@ -73,7 +73,7 @@ const AdminDashboard = () => {
     }
   };
 
-  // Called after successful category creation
+
   const handleCategoryCreated = () => {
     setShowCategoryCard(false);
   };

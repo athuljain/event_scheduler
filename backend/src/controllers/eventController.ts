@@ -3,17 +3,17 @@ import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import prisma from "../config/db";
 
-// FORMAT DATE
+
 const formatDate = (date: Date): string => {
   return date.toISOString().slice(0, 10);
 };
 
-// FORMAT TIME
+
 const formatTime = (time: Date): string => {
   return time.toISOString().slice(11, 19);
 };
 
-// FORMAT EVENT RESPONSE
+
 const formatEvent = (event: Prisma.EventGetPayload<object>) => ({
   ...event,
   event_date: formatDate(event.eventDate),
@@ -21,15 +21,15 @@ const formatEvent = (event: Prisma.EventGetPayload<object>) => ({
   end_time: formatTime(event.endTime),
 });
 
-// CONVERT STRING TO DATE
+
 const toDate = (date: string): Date =>
   new Date(`${date}T00:00:00.000Z`);
 
-// CONVERT STRING TO TIME
+
 const toTime = (time: string): Date =>
   new Date(`1970-01-01T${time}Z`);
 
-// CHECK EVENT OVERLAP ERROR
+
 const isOverlapError = (error: unknown): boolean => {
   const errorMessage =
     error instanceof Error ? error.message : String(error);
@@ -47,12 +47,12 @@ const isOverlapError = (error: unknown): boolean => {
   );
 };
 
-// GET LOGGED-IN ADMIN ID
+
 const getAdminId = (req: Request): number | null => {
   return req.admin?.id ?? null;
 };
 
-// VALIDATE GLOBAL CATEGORY
+
 const validateCategory = async (
   categoryId: number
 ): Promise<boolean> => {
@@ -68,7 +68,7 @@ const validateCategory = async (
   return Boolean(category);
 };
 
-// CREATE EVENT
+
 const createEvent = async (req: Request, res: Response) => {
   try {
     const {
@@ -115,7 +115,7 @@ const createEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // GLOBAL CATEGORY VALIDATION
+    
     let categoryId: number | null = null;
 
     if (
@@ -154,14 +154,13 @@ const createEvent = async (req: Request, res: Response) => {
         mode: mode || "offline",
         organizer: organizer || null,
 
-        // EVENT OWNERSHIP STILL BELONGS TO LOGGED-IN ADMIN
         adminId,
 
-        // GLOBAL CATEGORY
         categoryId,
       },
       include: {
         category: {
+
           select: {
             id: true,
             name: true,
@@ -189,7 +188,7 @@ const createEvent = async (req: Request, res: Response) => {
   }
 };
 
-// GET ALL EVENTS - PUBLIC
+
 const getEvents = async (req: Request, res: Response) => {
   try {
     const { startDate, endDate,myEvents } = req.query;
@@ -263,7 +262,7 @@ const getEvents = async (req: Request, res: Response) => {
   }
 };
 
-// GET SINGLE EVENT - PUBLIC
+
 const getEventById = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
@@ -304,7 +303,7 @@ const getEventById = async (req: Request, res: Response) => {
   }
 };
 
-// UPDATE EVENT - OWNER ONLY
+
 const updateEvent = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
@@ -333,7 +332,7 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Only the event owner can update it
+
     if (oldEvent.adminId !== adminId) {
       return res.status(403).json({
         message: "You are not allowed to update this event",
@@ -386,7 +385,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // GLOBAL CATEGORY VALIDATION
     let updatedCategoryId = oldEvent.categoryId;
 
     if (category_id !== undefined) {
@@ -479,7 +477,7 @@ const updateEvent = async (req: Request, res: Response) => {
   }
 };
 
-// DELETE EVENT - OWNER ONLY
+
 const deleteEvent = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
@@ -508,7 +506,7 @@ const deleteEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Only the event owner can delete it
+    
     if (existingEvent.adminId !== adminId) {
       return res.status(403).json({
         message: "You are not allowed to delete this event",
@@ -537,4 +535,4 @@ export {
   getEventById,
   updateEvent,
   deleteEvent,
-};
+}

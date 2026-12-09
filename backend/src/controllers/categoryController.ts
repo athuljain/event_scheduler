@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import prisma from "../config/db";
 
-// GET ALL CATEGORIES - PUBLIC
+
 const getCategories = async (_req: Request, res: Response) => {
   try {
     const categories = await prisma.category.findMany({
@@ -25,7 +25,7 @@ const getCategories = async (_req: Request, res: Response) => {
   }
 };
 
-// CREATE CATEGORY - ADMIN ONLY
+
 const createCategory = async (req: Request, res: Response) => {
   try {
     const adminId = req.admin?.id;
@@ -46,7 +46,7 @@ const createCategory = async (req: Request, res: Response) => {
 
     const categoryName = name.trim();
 
-    // Prevent duplicate names, ignoring uppercase/lowercase differences
+    
     const existingCategory = await prisma.category.findFirst({
       where: {
         name: {
@@ -69,6 +69,7 @@ const createCategory = async (req: Request, res: Response) => {
           typeof description === "string" && description.trim()
             ? description.trim()
             : null,
+         
       },
     });
 
